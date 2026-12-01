@@ -7,7 +7,7 @@
 //  - A rule's text is only taken when it reports a change (n > 0), unless `always` is set. This mirrors the
 //    behaviour of the 1.x pipeline exactly, which the backwards-compatibility check depends on.
 // The order matters: fixers feed each other (removing a stray fence exposes a table, ...).
-// To add a provider: write its fixers in src/normalizers/providers/<name>.js and insert rules with pack '<name>'.
+// To add a provider: write its fixers in src/normalizers/providers/<name>.js and add rules with pack '<name>'.
 
 const { fixIndentation, fixSpacing, fixHorizontalRules, fixLooseLists } = require('./normalizers/shared/whitespace');
 const { fixStrayFences, fixCodeBlockLanguages } = require('./normalizers/shared/fences');
@@ -21,6 +21,9 @@ const { fixTikz } = require('./normalizers/shared/tikz');
 const { fixFunctionPlotBlocks } = require('./normalizers/shared/functionplot');
 const { fixLeaks, fixSingleDollarMathBlocks, fixStatusLines } = require('./normalizers/providers/gemini');
 const { fixGreaterThanInMath, fixNestedBold } = require('./normalizers/providers/notebooklm');
+const chatgpt = require('./normalizers/providers/chatgpt');
+const claude = require('./normalizers/providers/claude');
+const sinhala = require('./normalizers/providers/sinhala');
 
 const PACKS = ['chatgpt', 'claude', 'sinhala'];
 
@@ -31,18 +34,25 @@ const DEFAULT_OPTIONS = {
 
 const RULES = [
   { id: 'indentation', pack: 'core', always: true, run: fixIndentation, label: () => 'Fixed Indentation/Spacing' },
+  { id: 'sinhala-invisible', pack: 'sinhala', run: sinhala.fixInvisibleChars, label: n => `Removed zero-width spaces on ${n} lines (ZWJ/ZWNJ kept)` },
+  { id: 'claude-artifacts', pack: 'claude', run: claude.fixArtifactWrappers, label: n => `Unwrapped ${n} Claude artifact/thinking tags` },
   { id: 'stray-fences', pack: 'core', run: fixStrayFences, label: n => `Removed ${n} stray code fence(s)` },
   { id: 'cite-leaks', pack: 'core', run: fixLeaks, label: n => `Removed ${n} cite/source/chunk leaks` },
+  { id: 'chatgpt-citations', pack: 'chatgpt', run: chatgpt.fixCitationArtifacts, label: n => `Removed ChatGPT citation markers on ${n} lines` },
+  { id: 'chatgpt-fences', pack: 'chatgpt', run: chatgpt.fixFences, label: n => `Normalised ${n} code fence lines` },
   { id: 'math-delimiters', pack: 'core', run: fixMathDelimiters, label: () => 'Converted \\( \\) / \\[ \\] math to $ / $$' },
   { id: 'gt-in-math', pack: 'core', run: fixGreaterThanInMath, label: n => `Rejoined ${n} formulas split at a ">" sign` },
   { id: 'yaml', pack: 'core', run: fixYaml, label: () => 'Fixed YAML Frontmatter' },
   { id: 'date-placeholder', pack: 'core', run: fixDatePlaceholder, label: () => 'Filled date placeholder' },
+  { id: 'chatgpt-headings', pack: 'chatgpt', run: chatgpt.fixHeadingSpace, label: n => `Added the missing space in ${n} headings` },
   { id: 'horizontal-rules', pack: 'core', run: fixHorizontalRules, label: () => 'Spaced horizontal rules' },
   { id: 'table-structure', pack: 'core', run: fixTableStructure, label: n => `Rebuilt ${n} broken tables` },
   { id: 'empty-table-header', pack: 'core', run: fixEmptyTableHeader, label: n => `Removed ${n} empty table header rows` },
   { id: 'tables', pack: 'core', run: fixTables, label: n => `Merged ${n} split table rows` },
+  { id: 'claude-table-math', pack: 'claude', run: claude.fixTableDisplayMath, label: n => `Made display math inline in ${n} table rows` },
   { id: 'embedded-callouts', pack: 'core', run: fixEmbeddedCallouts, label: () => 'Extracted embedded callouts' },
   { id: 'dataview', pack: 'core', run: fixDataviewConflicts, label: () => 'Fixed Dataview conflicts' },
+  { id: 'claude-split-callouts', pack: 'claude', run: claude.fixSplitCallouts, label: n => `Rejoined ${n} split callouts` },
   { id: 'callouts', pack: 'core', run: fixCallouts, label: n => `Fixed ${n} callout math blocks` },
   { id: 'callout-math', pack: 'core', run: fixCalloutMath, label: n => `Re-quoted ${n} math lines inside callouts` },
   { id: 'mathjax-errors', pack: 'core', run: fixMathJaxErrors, label: n => `Fixed ${n} MathJax error patterns` },
@@ -57,21 +67,20 @@ const RULES = [
   { id: 'cline', pack: 'core', run: fixMathJaxBlockAttributes, label: () => 'Prevented Obsidian from stripping \\cline parameters' },
   { id: 'nested-bold', pack: 'core', run: fixNestedBold, label: n => `Closed ${n} unbalanced bold spans` },
   { id: 'bold', pack: 'core', run: fixBoldFormatting, label: () => 'Fixed broken bold markers' },
+  { id: 'chatgpt-bold-punct', pack: 'chatgpt', run: chatgpt.fixBoldPunctuation, label: n => `Fixed bold labels glued to text on ${n} lines` },
+  { id: 'sinhala-emphasis', pack: 'sinhala', run: sinhala.fixSinhalaEmphasis, label: n => `Fixed Sinhala bold/italic on ${n} lines` },
+  { id: 'sinhala-punctuation', pack: 'sinhala', run: sinhala.fixPunctuationSpacing, label: n => `Fixed Sinhala punctuation spacing on ${n} lines` },
   { id: 'code-languages', pack: 'core', run: fixCodeBlockLanguages, label: () => 'Added syntax highlighting tags' },
   { id: 'youtube', pack: 'core', when: o => o.youtubeEmbeds, run: fixYoutubeLinks, label: () => 'Converted YouTube links to embeds' },
   { id: 'functionplot', pack: 'core', run: fixFunctionPlotBlocks, label: () => 'Fixed graph code blocks' },
   { id: 'fragmented-math', pack: 'core', run: fixFragmentedMath, label: n => `Merged partly wrapped formulas in ${n} lines` },
   { id: 'naked-latex', pack: 'core', run: fixNakedLatex, label: n => `Wrapped plain-text math in ${n} lines` },
+  { id: 'chatgpt-nested-lists', pack: 'chatgpt', run: chatgpt.fixNestedListIndent, label: n => `Re-indented ${n} nested list items` },
+  { id: 'claude-list-paragraph', pack: 'claude', run: claude.fixListParagraphBreak, label: n => `Separated ${n} paragraphs from the list above` },
+  { id: 'claude-block-spacing', pack: 'claude', run: claude.fixBlockSpacing, label: n => `Added ${n} blank lines around headings and code blocks` },
   { id: 'loose-lists', pack: 'core', run: fixLooseLists, label: () => 'Tightened lists' },
   { id: 'spacing', pack: 'core', always: true, run: fixSpacing, label: () => '' },
 ];
-
-// Inserts provider rules relative to an existing rule (used by the provider modules' rule lists).
-function insertRules(rules, anchorId, where, newRules) {
-  const i = rules.findIndex(r => r.id === anchorId);
-  if (i < 0) throw new Error('unknown anchor rule ' + anchorId);
-  rules.splice(where === 'before' ? i : i + 1, 0, ...newRules);
-}
 
 function resolveOptions(options) {
   const o = options || {};
@@ -122,4 +131,4 @@ function repairText(rawText, options) {
   return { text, changed: text !== rawText, summary: summary || 'No fixes needed' };
 }
 
-module.exports = { RULES, PACKS, DEFAULT_OPTIONS, insertRules, resolveOptions, repairPass, repairText };
+module.exports = { RULES, PACKS, DEFAULT_OPTIONS, resolveOptions, repairPass, repairText };
