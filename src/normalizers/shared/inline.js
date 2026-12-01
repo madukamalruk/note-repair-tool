@@ -50,9 +50,12 @@ function fixBrokenHighlights(text) {
     if (inCodeBlock || inMathBlock) return line;
 
     let cleanLine = line.replace(/`[^`]*`/g, '').replace(/\$[^$]*\$/g, '');
-    let matches = cleanLine.match(/(?<![=!<>])={2}(?!=)/g);
-    
-    if (matches && matches.length % 2 !== 0) {
+    // a "==" with whitespace on both sides is a comparison (x == 5), not a highlight mark
+    const isSpace = (c) => c === undefined || /\s/.test(c);
+    let matches = [...cleanLine.matchAll(/(?<![=!<>])={2}(?!=)/g)]
+      .filter(m => !(isSpace(cleanLine[m.index - 1]) && isSpace(cleanLine[m.index + 2])));
+
+    if (matches.length % 2 !== 0) {
       line = line + '==';
       fixedCount++;
     }
@@ -79,7 +82,12 @@ function fixDataviewConflicts(text) {
     if (!inTable || !t.startsWith('|')) return line;
     if (isSeparatorRow(line)) return line;
 
-    let modified = line;
+    // keep real ==highlight== pairs out of the Dataview guard
+    const highlights = [];
+    let modified = line.replace(/(?<![=`\\])==([^\s=](?:[^=\n]*?[^\s=])?)==(?![=`])/g, (m) => {
+      highlights.push(m);
+      return '\u0000H' + (highlights.length - 1) + '\u0000';
+    });
     modified = modified.replace(/(?<!`|\\|\$)={2}(?!`|=)/g, (match, offset, str) => {
       let before = str.slice(0, offset);
       let backtickCount = (before.match(/`/g) || []).length;
@@ -94,7 +102,7 @@ function fixDataviewConflicts(text) {
       return '`' + match + '`';
     });
 
-    return modified;
+    return modified.replace(/\u0000H(\d+)\u0000/g, (_, i) => highlights[+i]);
   });
 
   return { text: out.join('\n'), fixedCount };

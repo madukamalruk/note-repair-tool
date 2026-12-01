@@ -5,7 +5,7 @@ function fixTikz(text) {
   let fixedCount = 0;
   // Capture any prefix (like blockquotes or indentation) before ```tikz or ```circuitikz
   // V35 Fix: Support ```latex and ```tex blocks that contain tikz/circuitikz
-  let tikzRegex = /^([ \t>]*?)```(tikz|circuitikz|latex|tex)([\s\S]*?)```/gm;
+  let tikzRegex = /^([ \t>]*?)```(tikz|circuitikz|latex|tex)(?![\w-])([\s\S]*?)```/gm;  // B9: not ```text / ```texinfo
 
   let fixedText = text.replace(tikzRegex, (match, prefix, tag, code0) => {
     // V43: structural problems that make TikZJax hang or fail (verified with the real TikZJax)

@@ -1,6 +1,19 @@
 'use strict';
 // Math: delimiters, MathJax error patterns, damaged and fragmented formulas, plain-text LaTeX.
 
+// B4: "\[1\]" or "\(optional\)" are escaped Markdown brackets, not math. Only content that looks like math
+// (a command, an operator, a sub/superscript, braces, or one short symbol such as x, a_n, \alpha) is converted.
+function isMathy(inner) {
+  const t = inner.trim();
+  if (!t || /['"]/.test(t)) return false;                              // code such as ['\\(', '\\)']
+  if (/[\\^_=+<>{}*/|]/.test(t)) return true;
+  if (/\d\s*-\s*\d|(^|\s)-\s*[A-Za-z0-9]/.test(t)) return true;
+  if (/^[^\s\d]{1,2}\d*$/.test(t)) return true;                      // x, ab, x2, α
+  if (/^[A-Za-z]{1,3}\d*\([^()\s]{1,10}\)$/.test(t)) return true;    // U(t), tU(t), x(n), H(s)
+  if (/^[A-Za-z](?:\s*,\s*[A-Za-z0-9]+)+$/.test(t)) return true;     // a, b  /  x, y, z
+  return false;
+}
+
 function fixMathDelimiters(text) {
   const ml = fixMultilineDelimiters(text);
   let fixedCount = ml.fixedCount;
@@ -21,13 +34,13 @@ function fixMathDelimiters(text) {
       stash.push(m);
       return '\u0000' + (stash.length - 1) + '\u0000';
     });
-    let l = masked.replace(/(?<!\\)\\\\\[(.+?)\\\\\]/g, (m, inner) => (isRow ? '$' + inner.trim() + '$' : '$$' + inner.trim() + '$$'));
-    l = l.replace(/(?<!\\)\\\\\((.+?)\\\\\)/g, (m, inner) => '$' + inner.trim() + '$');
-    l = l.replace(/(?<!\\)\\\[(.+?)(?<!\\)\\\]/g, (m, inner) => (isRow ? '$' + inner.trim() + '$' : '$$' + inner.trim() + '$$'));
-    l = l.replace(/(?<!\\)\\\((.+?)(?<!\\)\\\)/g, (m, inner) => '$' + inner.trim() + '$');
+    let l = masked.replace(/(?<!\\)\\\\\[(.+?)\\\\\]/g, (m, inner) => !isMathy(inner) ? m : (isRow ? '$' + inner.trim() + '$' : '$$' + inner.trim() + '$$'));
+    l = l.replace(/(?<!\\)\\\\\((.+?)\\\\\)/g, (m, inner) => !isMathy(inner) ? m : '$' + inner.trim() + '$');
+    l = l.replace(/(?<!\\)\\\[(.+?)(?<!\\)\\\]/g, (m, inner) => !isMathy(inner) ? m : (isRow ? '$' + inner.trim() + '$' : '$$' + inner.trim() + '$$'));
+    l = l.replace(/(?<!\\)\\\((.+?)(?<!\\)\\\)/g, (m, inner) => !isMathy(inner) ? m : '$' + inner.trim() + '$');
     // V45: delimiters of different kinds on one line (NotebookLM mangles them): \\( ... \\]  and  \\[ ... \\)
-    l = l.replace(/(?<!\\)(?:\\\\|\\)\((.+?)(?:\\\\|\\)\]/g, (m, inner) => '$' + inner.trim() + '$');
-    l = l.replace(/(?<!\\)(?:\\\\|\\)\[(.+?)(?:\\\\|\\)\)/g, (m, inner) => (isRow ? '$' + inner.trim() + '$' : '$$' + inner.trim() + '$$'));
+    l = l.replace(/(?<!\\)(?:\\\\|\\)\((.+?)(?:\\\\|\\)\]/g, (m, inner) => !isMathy(inner) ? m : '$' + inner.trim() + '$');
+    l = l.replace(/(?<!\\)(?:\\\\|\\)\[(.+?)(?:\\\\|\\)\)/g, (m, inner) => !isMathy(inner) ? m : (isRow ? '$' + inner.trim() + '$' : '$$' + inner.trim() + '$$'));
     // V45: "\end{aligned}" mangled into "</aligned}" (also vmatrix, pmatrix, cases, ...)
     l = l.replace(/<\/(aligned|align\*?|gathered|split|vmatrix|pmatrix|bmatrix|Bmatrix|matrix|cases|array)\}/g, (m, env) => '\\end{' + env + '}');
     if (l !== masked) fixedCount++;
@@ -467,6 +480,8 @@ function fixNakedLatex(text) {
     const kind = (t) => {
       const core = t.replace(/[.,;:!?]+$/, '');
       if (cmdRe.test(core) && !/[඀-෿]/.test(core)) return 'strong';
+      // B3: snake_case words (my_var, is_ok, to_do) are identifiers, not subscripts
+      if (/^[a-z]{2,}(?:_[a-z]{2,})+$/.test(core)) return 'word';
       if (scriptRe.test(t)) return 'strong';
       if (opRe.test(core)) return 'op';
       if (weakRe.test(core)) return 'weak';

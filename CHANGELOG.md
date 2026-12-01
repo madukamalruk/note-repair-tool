@@ -5,19 +5,7 @@ Versions are labelled `V<n>`; `manifest.json` uses `1.<n>.0`. Dates are commit d
 ## V46 (1.46.0), 2026-11-12
 Found on the DSP Master Note (a Google-Docs style cheat sheet and ASCII diagrams). After repair: 0 MathJax errors, 0 raw-LaTeX blocks.
 - **Code fences are never touched by the table fixer.** `fixTables` used to rewrite `|` lines inside code fences, which damaged ASCII-art diagrams (a `| --- |` separator and blank lines appeared inside them).
-- **Partly wrapped formulas are merged** (`fixFragmentedMath`): `t = nT = $rac{n}{F_s}# Changelog
-
-Versions are labelled `V<n>`; `manifest.json` uses `1.<n>.0`. Dates are commit dates. Entries before V8 predate the version labels and are grouped by theme.
-
-, `$F_s$ ge 2F_{max}`, `$a^n$ u(n) longleftrightarrow $rac{1}{..}# Changelog
-
-Versions are labelled `V<n>`; `manifest.json` uses `1.<n>.0`. Dates are commit dates. Entries before V8 predate the version labels and are grouped by theme.
-
- become one `$...# Changelog
-
-Versions are labelled `V<n>`; `manifest.json` uses `1.<n>.0`. Dates are commit dates. Entries before V8 predate the version labels and are grouped by theme.
-
-. Only math tokens next to a formula are absorbed (LaTeX commands, sub/superscripts, function calls, equation chains); words, units, labels like (b), Sinhala, list markers, table cells and operator-only runs between two formulas are left alone. Checked against all 245 notes of the vault: 14 notes change, all for the better.
+- **Partly wrapped formulas are merged** (`fixFragmentedMath`): `t = nT = $\frac{n}{F_s}$`, `$F_s$ \ge 2F_{max}`, `$a^n$ u(n) \longleftrightarrow $\frac{1}{..}$` become one `$...$`. Only math tokens next to a formula are absorbed (LaTeX commands, sub/superscripts, function calls, equation chains); words, units, labels like (b), Sinhala, list markers, table cells and operator-only runs between two formulas are left alone. Checked against all 245 notes of the vault: 14 notes change, all for the better.
 - **Empty table header rows** (Docs/Word conversions: a blank header row, real header in the first body row) are dropped.
 
 ## V45 (1.45.0), 2026-11-10

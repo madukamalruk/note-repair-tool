@@ -5,17 +5,29 @@ function fixIndentation(text) {
   let fixedCount = 0;
   let lines = text.split(/\r?\n/); // Normalize \r\n to \n array
   let inCodeBlock = false;
+  let fenceLang = '';
 
-  let out = lines.map(line => {
-    if (line.trim().startsWith('```')) {
+  let out = lines.map((line, i) => {
+    const t = line.trim();
+    if (t.startsWith('```')) {
       inCodeBlock = !inCodeBlock;
+      fenceLang = inCodeBlock ? t.slice(3).trim().toLowerCase() : '';
+    } else if (inCodeBlock && fenceLang !== 'mermaid') {
+      // B5: code is verbatim (Makefile tabs, Python indentation, trailing spaces in heredocs)
+      return line;
     }
 
-    // Strip trailing whitespaces globally to avoid parse errors later
+    // Strip trailing whitespace to avoid parse errors later...
     let l = line.trimEnd();
+    // B6: ...but keep a Markdown hard line break (2+ trailing spaces before another text line) as exactly two spaces
+    const next = lines[i + 1];
+    if (!inCodeBlock && / {2,}$/.test(line) && t.replace(/^[>\s]*/, '') !== '' && !/^(```|#|\|)/.test(t) && !t.endsWith('|') &&
+        next !== undefined && next.trim() !== '') {
+      l += '  ';
+    }
 
     // Convert leading tabs to 4 spaces (Obsidian standard) outside of codeblocks
-    // Inside codeblocks (like Mermaid), Mermaid prefers spaces over tabs. We convert tabs to 2 spaces.
+    // Inside Mermaid blocks (Mermaid prefers spaces over tabs) we convert tabs to 2 spaces.
     const leadingTabs = l.match(/^\t+/);
     if (leadingTabs) {
       let spaceLen = inCodeBlock ? 2 : 4;

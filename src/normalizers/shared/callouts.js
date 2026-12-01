@@ -41,7 +41,14 @@ function fixEmbeddedCallouts(text) {
         }
 
         let cleanPrefix = prefix.trimEnd();
-        
+
+        // B7: "Use the [!tip] syntax" mentions a callout mid-sentence. Only split it off when it is glued
+        // to a table row / quote marker or follows the end of a sentence.
+        if (!/[>|.!?:;]$/.test(cleanPrefix)) {
+          out.push(line);
+          continue;
+        }
+
         if (cleanPrefix.startsWith('|') && !cleanPrefix.endsWith('|')) {
           cleanPrefix += ' |';
         }

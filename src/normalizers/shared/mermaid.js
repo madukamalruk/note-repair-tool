@@ -130,12 +130,12 @@ function fixMermaid(text) {
       if (ln === null) return false;
       if (idx === 0) return true;
       if (!started) {
-        if (ln.replace(/^[s>]*/, '') === '') return false;
+        if (ln.replace(/^[\s>]*/, '') === '') return false;
         started = true;
       }
       return true;
     });
-    while (fixedLines.length > 1 && fixedLines[fixedLines.length - 1].replace(/^[s>]*/, '') === '') fixedLines.pop();
+    while (fixedLines.length > 1 && fixedLines[fixedLines.length - 1].replace(/^[\s>]*/, '') === '') fixedLines.pop();
 
     // V16 FIX: If the code was inside a blockquote/callout (lines start with "> "),
     // the closing ``` must ALSO have the same prefix.
