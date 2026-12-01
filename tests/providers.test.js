@@ -84,4 +84,19 @@ test('NotebookLM nested bold is not split by the ChatGPT bold rule', () => {
   has(repair('plain **opens here (**inner**), then **True angle** more.\n'), '**opens here (inner)**, then');
 });
 
+// --- audit additions for the new providers ---
+const { auditText } = require('../src/audit');
+const msgs = (t) => auditText(t).map(i => i.line + ':' + i.msg);
+
+test('audit: a heading level jump (H2 -> H4) is reported, a normal outline is not', () => {
+  const m = msgs('# T\n\n## A\n\n#### Too deep\n\n## B\n\n### Fine\n');
+  if (!m.some(x => x.startsWith('4:') && /heading level jumps from H2 to H4/.test(x))) throw new Error(JSON.stringify(m));
+  if (m.some(x => /heading level/.test(x) && !x.startsWith('4:'))) throw new Error(JSON.stringify(m));
+});
+
+test('audit: leftover ChatGPT/Claude artifacts are reported', () => {
+  const m = msgs('text :contentReference[oaicite:0]{index=0}\n<antArtifact identifier="x" type="text/markdown">\nbody\n</antArtifact>\n');
+  if (m.filter(x => /run Repair/.test(x)).length < 2) throw new Error(JSON.stringify(m));
+});
+
 run();

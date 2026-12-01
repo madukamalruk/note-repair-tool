@@ -65,7 +65,7 @@ class NoteRepairSettingTab extends PluginSettingTab {
 
     new Setting(containerEl).setName('AI assistant rules').setHeading();
     const packs = [
-      ['chatgpt', 'ChatGPT', 'Citation artifacts, escaped headings, code fence language tags, mis-indented nested lists, bold next to punctuation.'],
+      ['chatgpt', 'ChatGPT', 'Citation markers, headings without a space after #, code fence language tags, mis-indented nested lists, bold labels glued to the next word.'],
       ['claude', 'Claude', 'Artifact and XML wrapper leaks, callouts split by a blank line, spacing around headings and code fences, display math inside tables.'],
       ['sinhala', 'Sinhala text', 'Zero-width spaces (ZWJ and ZWNJ are always kept), spacing around punctuation, bold and italic markers split from vowel signs.'],
     ];
@@ -83,8 +83,8 @@ class NoteRepairSettingTab extends PluginSettingTab {
       .setDesc('Turn Markdown links to YouTube videos into embedded players.')
       .addToggle(t => t.setValue(s.youtubeEmbeds).onChange(async (v) => { s.youtubeEmbeds = v; await save(); }));
     new Setting(containerEl)
-      .setName('IDE-style code blocks')
-      .setDesc('Show code blocks with a dark editor look and a window title bar. Diagram blocks are not affected.')
+      .setName('Styled code blocks and notes')
+      .setDesc('Dark editor-style code blocks with a window title bar, plus styled tables, display math, callouts and quotes. Diagram blocks are not affected. Turn it off to keep your theme\'s own look.')
       .addToggle(t => t.setValue(s.ideCodeBlocks).onChange(async (v) => { s.ideCodeBlocks = v; this.plugin.applyBodyClasses(); await save(); }));
     new Setting(containerEl)
       .setName('Study-note audit checks')

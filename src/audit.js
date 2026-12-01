@@ -10,7 +10,8 @@ function auditText(text, options = {}) {
   const lines = text.split('\n');
   const add = (i, sev, msg) => issues.push({ line: i, sev, msg, snippet: lines[i].replace(/^[>\s]*/, '').trim().slice(0, 90) });
   const sinhala = /[඀-෿]/;
-  const leakRe = /\[cite|\{\{\s*date/;
+  const leakRe = /\[cite|\{\{\s*date|contentReference\[oaicite|【\d+(?::\d+)?†|[-]|<\/?(?:antArtifact|antThinking)\b/;
+  let lastHeading = 0;
   const skipRe = /(?:&=|=)\s*\\(?:dots|ldots|cdots)\s*(?:&=|=)|\\(?:dots|ldots)\s*&\s*=/;
   const proseSkipRe = new RegExp('\\bsimilarly\\b|\\band so on\\b|after simplification|\u0dc3\u0dd4\u0dc5\u0dd4 \u0d9a\u0dd2\u0dbb\u0dd3\u0db8\u0dd9\u0db1\u0dca.{0,40}\u0dbd\u0db6\u0dcf\u0d9c\u0dad \u0dc4\u0dd0\u0d9a|\u0db8\u0dda \u0d86\u0d9a\u0dcf\u0dbb\u0dba\u0da7\u0db8|\u0db8\u0dda \u0d86\u0d9a\u0dcf\u0dbb\u0dba\u0dd9\u0db1\u0dca\u0db8|\u0d92 \u0d86\u0d9a\u0dcf\u0dbb\u0dba\u0da7\u0db8|\u0d92 \u0d86\u0d9a\u0dcf\u0dbb\u0dba\u0dd9\u0db1\u0dca\u0db8|\u0dc3\u0dcf\u0db0\u0db1\u0dba.{0,80}\u0d9a\u0dc5 \u0dc4\u0dd0\u0d9a', 'i');
 
@@ -67,7 +68,14 @@ function auditText(text, options = {}) {
     const isMathLine = wasMath || inMath || dollars > 0;
 
     if (skipRe.test(bare)) add(i, 'warn', 'possible skipped step (\\dots between equal signs)');
-    if (leakRe.test(bare)) add(i, 'warn', 'leftover [cite] or {{date}} text: run Repair');
+    if (leakRe.test(bare)) add(i, 'warn', 'leftover [cite], {{date}}, citation or artifact tag: run Repair');
+
+    const h = !quoted && raw.match(/^(#{1,6})\s+\S/);
+    if (h) {
+      const level = h[1].length;
+      if (lastHeading > 0 && level > lastHeading + 1) add(i, 'info', `heading level jumps from H${lastHeading} to H${level}`);
+      lastHeading = level;
+    }
 
     if (isPlaceholderLine(bare)) {
       add(i, 'info', bare.startsWith('[\u{1F916}') ? 'ChatGPT image prompt' : 'image/screenshot still to paste');
