@@ -10,10 +10,11 @@
 - [x] README, CHANGELOG and architecture rewritten for V38.
 
 ## Backlog
-- [ ] Settings tab to toggle individual fixers (for example turn off YouTube embeds or YAML cleaning).
+- [x] Settings tab to toggle individual fixers (for example turn off YouTube embeds or YAML cleaning).
 - [ ] Command "Build revision sheet from callouts": collect Exam Trap, Topper's Shortcut, Theorem and Definition callouts into one note.
 - [ ] Verify `sequenceDiagram`, `stateDiagram-v2` and `block-beta` against `fixMermaid` (the `<--` rewrite may break sequence arrows).
 - [ ] Keep more `\usepgfplotslibrary` entries once TikZJax support is confirmed.
 - [ ] Handle `siunitx` markup (`\SI{5}{\volt}`) by rewriting it to plain math, since TikZJax has no `siunitx`.
 - [ ] Optimize `fixTables` for deeply nested content (lists inside tables).
-- [ ] Choose a license and submit the plugin to the Obsidian community registry.
+- [x] Choose a license (MIT).
+- [ ] Submit the plugin to the Obsidian community registry.

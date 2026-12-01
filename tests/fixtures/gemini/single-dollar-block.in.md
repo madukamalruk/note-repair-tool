@@ -1,0 +1,4 @@
+> [!note] Formula
+> $
+> V = IR
+> $

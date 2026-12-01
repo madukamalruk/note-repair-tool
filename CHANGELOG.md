@@ -1,27 +1,46 @@
 # Changelog
 
-Versions are labelled `V<n>`; `manifest.json` uses `1.<n>.0`. Dates are commit dates. Entries before V8 predate the version labels and are grouped by theme.
+From 2.0.0 the plugin follows semantic versioning. Up to 1.46.0, versions were labelled `V<n>` and `manifest.json` used `1.<n>.0`. Dates are commit dates. Entries before V8 predate the version labels and are grouped by theme.
+
+## 2.0.0, 2026-12-01
+First public release. The repairs of 1.46.0 are kept: on a real vault of 261 notes the output is identical except for the bug fixes listed below, and every note is idempotent (a second repair changes nothing).
+
+**New: repair packs for ChatGPT, Claude and Sinhala text** (each can be switched off in the settings; Gemini and NotebookLM repairs are always on)
+- **ChatGPT:** citation markers (`:contentReference[oaicite:0]{index=0}`, `【4:2†source】`, private-use citation tokens) are removed; `##Heading` gets its space (`#tags` stay tags); fence info strings are normalised (`` ``` Python `` becomes `` ```python ``) and a closing fence inside a list item is aligned with its opening fence; nested list items indented less than their parent's text are re-indented; `**Note:**text` becomes `**Note:** text` so the bold renders.
+- **Claude:** `<antArtifact>` / `<artifact>` wrappers are removed (code and Mermaid artifacts become fenced blocks), `<antThinking>` blocks are dropped; a callout whose body was cut off from its header by a blank line is rejoined; blank lines are added around root-level code fences and headings, and between a list and a paragraph that would otherwise be swallowed by the last item; `$$...$$` inside a table cell becomes `$...$`.
+- **Sinhala:** zero-width spaces, word joiners and stray BOMs are removed while ZWJ (U+200D) and ZWNJ (U+200C) are never touched (they build conjuncts such as ශ්‍රී); spacing around `. , ; : ! ?` next to Sinhala text is fixed; bold/italic markers that cut a vowel sign off its letter (`**ක**ි`) or that CommonMark cannot close because of punctuation (`**(වචනය)**ක්` becomes `(**වචනය**)ක්`) are repaired. Checked with markdown-it.
+- **Audit:** reports heading level jumps (H2 to H4) and leftover citation markers or artifact tags.
+
+**Fixed**
+- `==highlight==` inside a table row was wrapped as `` `==` `` by the Dataview guard.
+- A comparison such as `x == 5` in prose got a stray `==` appended.
+- snake_case identifiers (`my_var`) were wrapped as math.
+- Escaped Markdown brackets (`\[1\]`, `\(optional\)`) were turned into math; only math-like content is converted now (this also stops `rgb\(…\)` inside a data URI from being changed).
+- Tabs and trailing spaces inside code blocks were rewritten (a Makefile lost its tabs); code is now verbatim, except Mermaid blocks.
+- Markdown hard line breaks (two trailing spaces) were removed.
+- `[!tip]` mentioned in the middle of a sentence was split off into a callout.
+- A Mermaid block inside a callout got an extra `> ` line before its closing fence (regex typo).
+- A ```` ```text ```` block was treated as TikZ.
+- The V46 entry of this changelog was garbled.
+
+**Changed (safer defaults for new installs)**
+- Auto-repair on paste, YouTube embeds, styled code blocks and notes, and the study-note audit checks are off by default. Vaults upgraded from 1.x keep their previous behaviour.
+- All note styling (code blocks, tables, math, callouts, quotes) only applies while "Styled code blocks and notes" is on; the plugin no longer restyles the vault on its own.
+- Settings use section headings, the UI uses CSS classes instead of inline styles, and nothing is logged to the console on load.
+
+**Internal**
+- The 2,800-line `main.js` is split into modules under `src/` and bundled with esbuild; `main.js` is now a build output.
+- Tests: legacy suite, regression tests for every bug above, fixtures for Gemini, NotebookLM, ChatGPT, Claude and Sinhala with idempotency checks.
+- MIT license.
 
 ## V46 (1.46.0), 2026-11-12
-Found on the DSP Master Note (a Google-Docs style cheat sheet and ASCII diagrams). After repair: 0 MathJax errors, 0 raw-LaTeX blocks.
+Found on a signal-processing cheat sheet (Google-Docs style, with ASCII diagrams). After repair: 0 MathJax errors, 0 raw-LaTeX blocks.
 - **Code fences are never touched by the table fixer.** `fixTables` used to rewrite `|` lines inside code fences, which damaged ASCII-art diagrams (a `| --- |` separator and blank lines appeared inside them).
-- **Partly wrapped formulas are merged** (`fixFragmentedMath`): `t = nT = $rac{n}{F_s}# Changelog
-
-Versions are labelled `V<n>`; `manifest.json` uses `1.<n>.0`. Dates are commit dates. Entries before V8 predate the version labels and are grouped by theme.
-
-, `$F_s$ ge 2F_{max}`, `$a^n$ u(n) longleftrightarrow $rac{1}{..}# Changelog
-
-Versions are labelled `V<n>`; `manifest.json` uses `1.<n>.0`. Dates are commit dates. Entries before V8 predate the version labels and are grouped by theme.
-
- become one `$...# Changelog
-
-Versions are labelled `V<n>`; `manifest.json` uses `1.<n>.0`. Dates are commit dates. Entries before V8 predate the version labels and are grouped by theme.
-
-. Only math tokens next to a formula are absorbed (LaTeX commands, sub/superscripts, function calls, equation chains); words, units, labels like (b), Sinhala, list markers, table cells and operator-only runs between two formulas are left alone. Checked against all 245 notes of the vault: 14 notes change, all for the better.
+- **Partly wrapped formulas are merged** (`fixFragmentedMath`): `t = nT = $\frac{n}{F_s}$`, `$F_s$ \ge 2F_{max}`, `$a^n$ u(n) \longleftrightarrow $\frac{1}{..}$` become one `$...$`. Only math tokens next to a formula are absorbed (LaTeX commands, sub/superscripts, function calls, equation chains); words, units, labels like (b), Sinhala, list markers, table cells and operator-only runs between two formulas are left alone. Checked against all 245 notes of the vault: 14 notes change, all for the better.
 - **Empty table header rows** (Docs/Word conversions: a blank header row, real header in the first body row) are dropped.
 
 ## V45 (1.45.0), 2026-11-10
-Found by rendering `Calculus By Notebooklm` (a 17,000-line note copied from NotebookLM): 329 blocks showed raw LaTeX and 192 formulas were MathJax errors. After V45 and a hand fix of one corrupted exercise: 0 and 0 (9,441 formulas render).
+Found by rendering a 17,000-line calculus note copied from NotebookLM: 329 blocks showed raw LaTeX and 192 formulas were MathJax errors. After V45 and a hand fix of one corrupted exercise: 0 and 0 (9,441 formulas render).
 - **Multi-line `\\[ ... \\]` / `\[ ... \]` blocks** whose delimiters are glued to the first and last line of content (`\\[\begin{aligned}` ... `\end{aligned}\\]`) become real `$$` blocks; the V44 healer then removes the stray `$...$` pieces inside. Row spacings such as `\\[2pt]` are left alone.
 - **Mismatched delimiters on one line** (`\\( ... \\]`, `\\[ ... \\)`), a closing `\\]` followed by a stray `$`, and **`</aligned}` / `</vmatrix}`** (a mangled `\end{...}`) are repaired.
 - **`>` inside wrapped math:** the exporter turned `n + 1 > \frac{a}{b}` into a line break followed by `> \frac{a}{b}`, which Markdown reads as a blockquote (the formula breaks and the rest of the paragraph is quoted). A line starting with `>` while the previous line left a `$` / `$$` formula open is joined back with ` > ` (only when the formula closes within a few lines; `$$` fences inside real callouts are never joined). 56 formulas of this note were rejoined and checked.
@@ -30,12 +49,12 @@ Found by rendering `Calculus By Notebooklm` (a 17,000-line note copied from Note
 - Across the other 238 notes of the vault V45 changes nothing compared with V44.
 
 ## V44 (1.44.0), 2026-11-09
-Found by rendering the 14 notes of `MA2024 Calculus` (copied from the new lecture-note prompt) with real MathJax: Chapter 05 Questions 11-14 showed `\begin{aligned} > $\frac{...}` as raw red text.
+Found by rendering a folder of 14 AI-generated calculus notes with real MathJax: four worked questions showed `\begin{aligned} > $\frac{...}` as raw red text.
 - **Root cause, a bug that had been there for many versions:** `fixSingleDollarMathBlocks` did `replace('$', '$$')`, and in a JavaScript replacement string `'$$'` means ONE `$`, so it never changed a thing while still reporting "Fixed ... ($$ instead of $)". Block math that Gemini fenced with a lone `$` line (`> $` ... `> $`) therefore stayed broken, and the plain-text math wrapper then wrapped pieces inside it (`$\int_C F \cdot$ dr`). It now converts properly paired lone-`$` fences (also a `$$` ... `$` mismatch) to `$$`, in callouts and at the root; an unpaired lone `$` is left alone.
 - **Healing of already damaged blocks (`fixDamagedDisplayMath`):** inside `$$` blocks stray `$...$` pieces are removed, rows that were glued with a literal ` > ` (after `\\`, around `\begin` / `\end`, or `$$ > ... > $$` on one line) are split again, and `P , dx` gets its `\,` back. Valid math (`x > 0`, `\text{...}`) is untouched.
 - **STATUS lines:** the plain-text math wrapper no longer touches them (it had turned `Notation [\hat{i}, ..., \text{div}]` into `Notation $[\hat{i}, \nabla$, \text{div}, ...`), existing damage is healed, and the Notation list is shown literally in inline code.
 - New tool `tools/vault-audit/leak.js`: renders every note with real MathJax and lists the exact line ranges where raw LaTeX shows up as plain text (`--repaired` applies the plugin first, `PLUGIN=<main.js>` compares versions).
-- Result on the Calculus folder: blocks with raw LaTeX 13 before, 0 after repair (the only remaining hit is a `$$` inside a table cell, which only the test renderer cannot parse); second repair changes nothing.
+- Result on that folder: blocks with raw LaTeX 13 before, 0 after repair (the only remaining hit is a `$$` inside a table cell, which only the test renderer cannot parse); second repair changes nothing.
 
 ## V43 (1.43.0), 2026-11-05
 Audit of "TikZ diagram spins forever". All 305 ```tikz blocks of the vault were run through the real TikZJax (see `tools/tikzjax-check`): 15 failed raw and 10 after V42; after V43 all 303 remaining blocks compile (0 failures, 0 timeouts).

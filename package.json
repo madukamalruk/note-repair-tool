@@ -1,12 +1,35 @@
 {
   "name": "note-repair-tool",
-  "version": "1.46.0",
-  "description": "Obsidian plugin that repairs AI-generated Markdown notes (tables, callouts, Mermaid, TikZ, math).",
+  "version": "2.0.0",
+  "description": "Obsidian plugin that repairs AI-generated Markdown notes (Gemini, NotebookLM, ChatGPT, Claude): tables, callouts, math, Mermaid, TikZ, Sinhala text.",
   "private": true,
   "main": "main.js",
   "scripts": {
-    "test": "node tests/repair.test.js",
-    "test:latex": "node -e \"process.env.TEST_LATEX='1'; require('./tests/repair.test.js')\""
+    "dev": "node esbuild.config.mjs",
+    "build": "node esbuild.config.mjs production",
+    "pretest": "npm run build",
+    "test": "node tests/run.js",
+    "test:latex": "npm run build && node tests/run.js --latex",
+    "version": "node version-bump.mjs && git add manifest.json versions.json"
   },
-  "author": "Maduk"
+  "keywords": [
+    "obsidian",
+    "obsidian-plugin",
+    "markdown",
+    "ai",
+    "latex",
+    "mermaid",
+    "tikz",
+    "sinhala"
+  ],
+  "author": "Maduka Malruk",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/madukamalruk/note-repair-tool.git"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "markdown-it": "15.0.3"
+  }
 }

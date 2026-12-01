@@ -1,10 +1,28 @@
-/* 
-   Note Repair Tool - Custom Styles 
-   Adds dark IDE-style code blocks with macOS window decorations and syntax highlighting.
+/*
+   Note Repair Tool styles.
+   1. Plugin UI (audit list, confirm dialog): always on, namespaced with nrt-.
+   2. Styled notes (IDE-style code blocks, tables, math, callouts): only while the
+      "Styled code blocks and notes" setting is on, which adds body.nrt-ide-code-blocks.
 */
 
+/* ─── Plugin UI ─────────────────────────────────────────────────────────────── */
+.nrt-audit-row {
+    cursor: pointer;
+    padding: 0.35em 0.5em;
+    border-radius: var(--radius-s);
+}
+.nrt-audit-row:hover {
+    background-color: var(--background-modifier-hover);
+}
+.nrt-modal-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--size-4-2);
+    margin-top: var(--size-4-4);
+}
+
 /* ─── Global Dark Theme Variables ─────────────────────────────────────────── */
-body {
+body.nrt-ide-code-blocks {
     --console-bg: #1a1a1a;
     --console-text: #e0e0e0;
     --console-header: #2d2d2d;
@@ -16,7 +34,7 @@ body {
 }
 
 /* ─── Reading View Code Blocks ─────────────────────────────────────────────── */
-.markdown-rendered pre:not(.language-mermaid):not(.language-tikz):not(.language-math) {
+body.nrt-ide-code-blocks .markdown-rendered pre:not(.language-mermaid):not(.language-tikz):not(.language-math) {
     position: relative;
     background-color: var(--console-bg) !important;
     color: var(--console-text) !important;
@@ -30,7 +48,7 @@ body {
 }
 
 /* macOS-style title bar with dots */
-.markdown-rendered pre:not(.language-mermaid):not(.language-tikz):not(.language-math)::before {
+body.nrt-ide-code-blocks .markdown-rendered pre:not(.language-mermaid):not(.language-tikz):not(.language-math)::before {
     content: '';
     position: absolute;
     top: 0;
@@ -43,7 +61,7 @@ body {
 }
 
 /* The three colored dots */
-.markdown-rendered pre:not(.language-mermaid):not(.language-tikz):not(.language-math)::after {
+body.nrt-ide-code-blocks .markdown-rendered pre:not(.language-mermaid):not(.language-tikz):not(.language-math)::after {
     content: '';
     position: absolute;
     top: 0.65em;
@@ -58,7 +76,7 @@ body {
 }
 
 /* Code inside pre */
-.markdown-rendered pre:not(.language-mermaid):not(.language-tikz):not(.language-math) code {
+body.nrt-ide-code-blocks .markdown-rendered pre:not(.language-mermaid):not(.language-tikz):not(.language-math) code {
     background-color: transparent !important;
     color: var(--console-text) !important;
     font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace !important;
@@ -67,36 +85,36 @@ body {
 }
 
 /* ─── PrismJS Syntax Highlighting (Reading View) ───────────────────────────── */
-.markdown-rendered pre .token.comment,
-.markdown-rendered pre .token.prolog,
-.markdown-rendered pre .token.doctype,
-.markdown-rendered pre .token.cdata             { color: #6a737d !important; font-style: italic; }
+body.nrt-ide-code-blocks .markdown-rendered pre .token.comment,
+body.nrt-ide-code-blocks .markdown-rendered pre .token.prolog,
+body.nrt-ide-code-blocks .markdown-rendered pre .token.doctype,
+body.nrt-ide-code-blocks .markdown-rendered pre .token.cdata { color: #6a737d !important; font-style: italic; }
 
-.markdown-rendered pre .token.keyword,
-.markdown-rendered pre .token.rule,
-.markdown-rendered pre .token.selector          { color: #e06c75 !important; }
+body.nrt-ide-code-blocks .markdown-rendered pre .token.keyword,
+body.nrt-ide-code-blocks .markdown-rendered pre .token.rule,
+body.nrt-ide-code-blocks .markdown-rendered pre .token.selector { color: #e06c75 !important; }
 
-.markdown-rendered pre .token.string,
-.markdown-rendered pre .token.attr-value,
-.markdown-rendered pre .token.char             { color: #98c379 !important; }
+body.nrt-ide-code-blocks .markdown-rendered pre .token.string,
+body.nrt-ide-code-blocks .markdown-rendered pre .token.attr-value,
+body.nrt-ide-code-blocks .markdown-rendered pre .token.char { color: #98c379 !important; }
 
-.markdown-rendered pre .token.number,
-.markdown-rendered pre .token.boolean,
-.markdown-rendered pre .token.constant          { color: #d19a66 !important; }
+body.nrt-ide-code-blocks .markdown-rendered pre .token.number,
+body.nrt-ide-code-blocks .markdown-rendered pre .token.boolean,
+body.nrt-ide-code-blocks .markdown-rendered pre .token.constant { color: #d19a66 !important; }
 
-.markdown-rendered pre .token.function,
-.markdown-rendered pre .token.class-name        { color: #61afef !important; }
+body.nrt-ide-code-blocks .markdown-rendered pre .token.function,
+body.nrt-ide-code-blocks .markdown-rendered pre .token.class-name { color: #61afef !important; }
 
-.markdown-rendered pre .token.property,
-.markdown-rendered pre .token.operator          { color: #c678dd !important; }
+body.nrt-ide-code-blocks .markdown-rendered pre .token.property,
+body.nrt-ide-code-blocks .markdown-rendered pre .token.operator { color: #c678dd !important; }
 
-.markdown-rendered pre .token.punctuation       { color: #abb2bf !important; }
+body.nrt-ide-code-blocks .markdown-rendered pre .token.punctuation { color: #abb2bf !important; }
 
-.markdown-rendered pre .token.variable,
-.markdown-rendered pre .token.attr-name         { color: #e5c07b !important; }
+body.nrt-ide-code-blocks .markdown-rendered pre .token.variable,
+body.nrt-ide-code-blocks .markdown-rendered pre .token.attr-name { color: #e5c07b !important; }
 
 /* ─── Obsidian CSS Variables (used by some themes) ─────────────────────────── */
-body {
+body.nrt-ide-code-blocks {
     /* Removed --code-background and --code-normal so inline code uses default Obsidian theme */
     --code-comment: #6a737d;
     --code-keyword: #e06c75;
@@ -121,27 +139,27 @@ body {
 }
 
 /* ─── Live Preview (CM6) Dark Background ───────────────────────────────────── */
-.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock {
+body.nrt-ide-code-blocks .markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock {
     background-color: var(--console-bg) !important;
     color: var(--console-text) !important;
     font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace !important;
 }
 
 /* CM6 Syntax Token Colors */
-.markdown-source-view.mod-cm6 .cm-comment                    { color: #6a737d !important; font-style: italic; }
-.markdown-source-view.mod-cm6 .cm-keyword                    { color: #e06c75 !important; }
-.markdown-source-view.mod-cm6 .cm-string                     { color: #98c379 !important; }
-.markdown-source-view.mod-cm6 .cm-number                     { color: #d19a66 !important; }
-.markdown-source-view.mod-cm6 .cm-operator                   { color: #c678dd !important; }
-.markdown-source-view.mod-cm6 .cm-def,
-.markdown-source-view.mod-cm6 .cm-function-name,
-.markdown-source-view.mod-cm6 .cm-callee                     { color: #61afef !important; }
-.markdown-source-view.mod-cm6 .cm-variable                   { color: #e5c07b !important; }
-.markdown-source-view.mod-cm6 .cm-property                   { color: #e5c07b !important; }
-.markdown-source-view.mod-cm6 .cm-punctuation                { color: #abb2bf !important; }
+body.nrt-ide-code-blocks .markdown-source-view.mod-cm6 .cm-comment { color: #6a737d !important; font-style: italic; }
+body.nrt-ide-code-blocks .markdown-source-view.mod-cm6 .cm-keyword { color: #e06c75 !important; }
+body.nrt-ide-code-blocks .markdown-source-view.mod-cm6 .cm-string { color: #98c379 !important; }
+body.nrt-ide-code-blocks .markdown-source-view.mod-cm6 .cm-number { color: #d19a66 !important; }
+body.nrt-ide-code-blocks .markdown-source-view.mod-cm6 .cm-operator { color: #c678dd !important; }
+body.nrt-ide-code-blocks .markdown-source-view.mod-cm6 .cm-def,
+body.nrt-ide-code-blocks .markdown-source-view.mod-cm6 .cm-function-name,
+body.nrt-ide-code-blocks .markdown-source-view.mod-cm6 .cm-callee { color: #61afef !important; }
+body.nrt-ide-code-blocks .markdown-source-view.mod-cm6 .cm-variable { color: #e5c07b !important; }
+body.nrt-ide-code-blocks .markdown-source-view.mod-cm6 .cm-property { color: #e5c07b !important; }
+body.nrt-ide-code-blocks .markdown-source-view.mod-cm6 .cm-punctuation { color: #abb2bf !important; }
 
 /* Header bar for the code fence begin/end lines */
-.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-begin {
+body.nrt-ide-code-blocks .markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-begin {
     background-color: var(--console-header) !important;
     color: #555 !important;
     border-radius: var(--console-radius) var(--console-radius) 0 0;
@@ -151,7 +169,7 @@ body {
     border-bottom: 1px solid var(--console-border);
 }
 
-.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-end {
+body.nrt-ide-code-blocks .markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-end {
     background-color: var(--console-bg) !important;
     color: #555 !important;
     border-radius: 0 0 var(--console-radius) var(--console-radius);
@@ -159,7 +177,7 @@ body {
 }
 
 /* macOS-style dots for Live Preview */
-.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-begin::after {
+body.nrt-ide-code-blocks .markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-begin::after {
     content: '';
     position: absolute;
     top: 0.55em;
@@ -174,20 +192,20 @@ body {
 }
 
 /* Very subtle inline code styling for readability inside callouts */
-.markdown-rendered .callout code:not(pre code),
-.markdown-source-view.mod-cm6 .callout code:not(pre code) {
+body.nrt-ide-code-blocks .markdown-rendered .callout code:not(pre code),
+body.nrt-ide-code-blocks .markdown-source-view.mod-cm6 .callout code:not(pre code) {
     background-color: rgba(0, 0, 0, 0.04) !important;
     color: inherit !important;
     border: 1px solid rgba(0, 0, 0, 0.08);
 }
-.theme-dark .markdown-rendered .callout code:not(pre code),
-.theme-dark .markdown-source-view.mod-cm6 .callout code:not(pre code) {
+.theme-dark.nrt-ide-code-blocks .markdown-rendered .callout code:not(pre code),
+.theme-dark.nrt-ide-code-blocks .markdown-source-view.mod-cm6 .callout code:not(pre code) {
     background-color: rgba(255, 255, 255, 0.08) !important;
     border-color: rgba(255, 255, 255, 0.1);
 }
 
 /* ─── TABLES (APA-style textbook) ────────────────────────── */
-.markdown-rendered table {
+body.nrt-ide-code-blocks .markdown-rendered table {
   border-collapse: collapse;
   width: 100%;
   margin: 1.5em 0;
@@ -196,11 +214,11 @@ body {
   border-bottom: 2px solid var(--interactive-accent, #6c63ff);
 }
 
-.markdown-rendered thead tr {
+body.nrt-ide-code-blocks .markdown-rendered thead tr {
   background-color: rgba(108, 99, 255, 0.15);
 }
 
-.markdown-rendered thead th {
+body.nrt-ide-code-blocks .markdown-rendered thead th {
   font-weight: 700;
   text-align: left;
   padding: 0.55em 0.9em;
@@ -211,16 +229,16 @@ body {
   letter-spacing: 0.5px;
 }
 
-.markdown-rendered tbody tr:nth-child(even) {
+body.nrt-ide-code-blocks .markdown-rendered tbody tr:nth-child(even) {
   background-color: rgba(108, 99, 255, 0.03);
 }
 
-.markdown-rendered tbody tr:hover {
+body.nrt-ide-code-blocks .markdown-rendered tbody tr:hover {
   background-color: rgba(108, 99, 255, 0.06);
   transition: background-color 0.15s ease;
 }
 
-.markdown-rendered tbody td {
+body.nrt-ide-code-blocks .markdown-rendered tbody td {
   padding: 0.5em 0.9em;
   border-bottom: 1px solid var(--background-modifier-border);
   vertical-align: top;
@@ -228,7 +246,7 @@ body {
 }
 
 /* ─── MATH / EQUATIONS ───────────────────────────────────── */
-.markdown-rendered .math.math-block {
+body.nrt-ide-code-blocks .markdown-rendered .math.math-block {
   background-color: rgba(108, 99, 255, 0.02);
   border-left: 3px solid var(--interactive-accent, #6c63ff);
   border-radius: 4px;
@@ -238,7 +256,7 @@ body {
 }
 
 /* ─── CALLOUTS (Premium Styled) ─────────────────────────── */
-.markdown-rendered .callout {
+body.nrt-ide-code-blocks .markdown-rendered .callout {
   border-radius: 8px;
   border-left-width: 4px;
   border-left-style: solid;
@@ -247,7 +265,7 @@ body {
 }
 
 /* Base callout title */
-.markdown-rendered .callout-title {
+body.nrt-ide-code-blocks .markdown-rendered .callout-title {
   font-weight: 700;
   font-size: 0.92em;
   text-transform: uppercase;
@@ -259,52 +277,52 @@ body {
 }
 
 /* Individual Colors */
-.markdown-rendered .callout[data-callout="note"],
-.markdown-rendered .callout[data-callout="info"] {
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="note"],
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="info"] {
   background-color: rgba(59, 130, 246, 0.08); border-left-color: var(--nrt-blue);
 }
-.markdown-rendered .callout[data-callout="note"] .callout-title,
-.markdown-rendered .callout[data-callout="info"] .callout-title { color: var(--nrt-blue); }
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="note"] .callout-title,
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="info"] .callout-title { color: var(--nrt-blue); }
 
-.markdown-rendered .callout[data-callout="tip"],
-.markdown-rendered .callout[data-callout="hint"] {
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="tip"],
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="hint"] {
   background-color: rgba(20, 184, 166, 0.08); border-left-color: var(--nrt-teal);
 }
-.markdown-rendered .callout[data-callout="tip"] .callout-title,
-.markdown-rendered .callout[data-callout="hint"] .callout-title { color: var(--nrt-teal); }
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="tip"] .callout-title,
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="hint"] .callout-title { color: var(--nrt-teal); }
 
-.markdown-rendered .callout[data-callout="warning"],
-.markdown-rendered .callout[data-callout="caution"] {
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="warning"],
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="caution"] {
   background-color: rgba(245, 158, 11, 0.08); border-left-color: var(--nrt-amber);
 }
-.markdown-rendered .callout[data-callout="warning"] .callout-title,
-.markdown-rendered .callout[data-callout="caution"] .callout-title { color: var(--nrt-amber); }
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="warning"] .callout-title,
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="caution"] .callout-title { color: var(--nrt-amber); }
 
-.markdown-rendered .callout[data-callout="danger"],
-.markdown-rendered .callout[data-callout="error"] {
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="danger"],
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="error"] {
   background-color: rgba(239, 68, 68, 0.08); border-left-color: var(--nrt-red);
 }
-.markdown-rendered .callout[data-callout="danger"] .callout-title,
-.markdown-rendered .callout[data-callout="error"] .callout-title { color: var(--nrt-red); }
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="danger"] .callout-title,
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="error"] .callout-title { color: var(--nrt-red); }
 
-.markdown-rendered .callout[data-callout="question"],
-.markdown-rendered .callout[data-callout="help"],
-.markdown-rendered .callout[data-callout="faq"] {
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="question"],
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="help"],
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="faq"] {
   background-color: rgba(139, 92, 246, 0.08); border-left-color: var(--nrt-purple);
 }
-.markdown-rendered .callout[data-callout="question"] .callout-title,
-.markdown-rendered .callout[data-callout="help"] .callout-title,
-.markdown-rendered .callout[data-callout="faq"] .callout-title { color: var(--nrt-purple); }
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="question"] .callout-title,
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="help"] .callout-title,
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="faq"] .callout-title { color: var(--nrt-purple); }
 
-.markdown-rendered .callout[data-callout="example"],
-.markdown-rendered .callout[data-callout="todo"] {
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="example"],
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="todo"] {
   background-color: rgba(34, 197, 94, 0.08); border-left-color: var(--nrt-green);
 }
-.markdown-rendered .callout[data-callout="example"] .callout-title,
-.markdown-rendered .callout[data-callout="todo"] .callout-title { color: var(--nrt-green); }
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="example"] .callout-title,
+body.nrt-ide-code-blocks .markdown-rendered .callout[data-callout="todo"] .callout-title { color: var(--nrt-green); }
 
 /* Blockquotes */
-.markdown-rendered blockquote:not(.callout) {
+body.nrt-ide-code-blocks .markdown-rendered blockquote:not(.callout) {
   border-left: 3px solid var(--nrt-purple);
   background-color: rgba(139, 92, 246, 0.05);
   padding: 0.5em 1em;

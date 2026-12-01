@@ -1,97 +1,185 @@
 # Note Repair Tool
 
-An [Obsidian](https://obsidian.md) plugin that repairs Markdown produced by AI assistants (Gemini, ChatGPT, Claude), OCR and copy-paste, so complex study notes render correctly: tables, callouts, math, Mermaid diagrams, TikZ circuits and graphs.
+[![Release](https://img.shields.io/github/v/release/madukamalruk/note-repair-tool?sort=semver)](https://github.com/madukamalruk/note-repair-tool/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Obsidian](https://img.shields.io/badge/Obsidian-0.15%2B-7c3aed)](https://obsidian.md)
 
-It was built for a Sinhala and English engineering study workflow (see [Semester-Workflow](https://github.com/madukamalruk/Semester-Workflow)), but nothing in it is specific to that language.
+**Paste an answer from ChatGPT, Claude, Gemini or NotebookLM into [Obsidian](https://obsidian.md) and it often comes out broken:** tables split across lines, callouts that lost their `>`, math in `\( \)` that Obsidian does not render, Mermaid and TikZ diagrams that fail, citation leftovers, and in Sinhala text, bold markers that cut a vowel sign off its letter.
 
-## Features
+Note Repair Tool fixes all of that in one click (or automatically after a paste), as a single undoable change. Running it twice never changes the note again, and it never touches the inside of your code blocks, inline code, YAML front matter or Dataview fields.
 
-| Area | What it repairs |
+## What it repairs
+
+| Source | Typical damage | Repaired |
+| --- | --- | --- |
+| **Gemini** | `[cite: 3]` leaks, block math fenced with a lone `$`, tables split over several lines, callouts glued to tables | Always on |
+| **NotebookLM** | Doubled `\\( \\)` / `\\[ \\]` delimiters, formulas broken at a `>` sign, `</aligned}`, nested bold | Always on |
+| **ChatGPT** | `:contentReference[oaicite:0]`, `【4:2†source】`, `##Heading`, `` ``` Python ``, mis-indented nested lists, `**Note:**text` | ChatGPT pack |
+| **Claude** | `<antArtifact>` / `<antThinking>` leaks, callouts split by a blank line, headings and fences glued to text, `$$…$$` in table cells | Claude pack |
+| **Sinhala text** | Zero-width spaces, `වචනය .` spacing, `**(වචනය)**ක්` and `**ක**ි` bold that does not render | Sinhala pack |
+| **Any note** | Tables, callouts, MathJax errors, Mermaid labels, TikZ/Circuitikz preambles, Functionplot blocks, YAML, spacing | Always on |
+
+Every pack can be switched off in the settings.
+
+## Before and after
+
+**Math that Obsidian does not render**
+
+```markdown
+Energy is \(E = mc^2\) and
+\[
+\int_0^1 x\,dx = \tfrac{1}{2}
+\]
+```
+
+becomes
+
+```markdown
+Energy is $E = mc^2$ and
+$$
+\int_0^1 x\,dx = \tfrac{1}{2}
+$$
+```
+
+Escaped brackets that are not math, such as `\[1\]`, are left alone.
+
+**A table split over several lines**
+
+```markdown
+| a | b |
 | --- | --- |
-| **Tables** | Rows split over several lines or at the wrong pipe, blank-line splits, missing separator rows, tables glued together, lost `> ` prefixes inside callouts, `\|` in math cells, trailing empty rows |
-| **Callouts** | Callouts glued to table rows or paragraphs, math lines that lost their `> ` prefix, trailing empty `>` lines, fold markers (`[!example]-`, `[!example]+`) removed so every callout stays open, and the `abstract`, `important`, `summary`, `tldr`, `attention` types |
-| **Math** | `\( \)`, `\[ \]` and the doubled `\\( \\)`, `\\[ \\]` of NotebookLM exports (not rendered by Obsidian) converted to `$` and `$$`, single `$` multi-line blocks, `\cline` stripped by Obsidian, collapsed arrays; MathJax error patterns (`\left{`, bare `%`, bare `&`, spaces inside `$`); LaTeX written as plain text is wrapped in `$` |
-| **Mermaid** | Unquoted labels, `&`, `$` and LaTeX in labels, bare `+` and `-` nodes, reversed arrows, mindmap quotes, no blank-line growth on repeated runs |
-| **TikZ / Circuitikz** | Rebuilds the block for [TikZJax](https://github.com/artisticat1/obsidian-tikzjax) with a preamble derived from the diagram: `pgfplots` for `axis` graphs, automatic libraries (`calc`, `arrows.meta`, `positioning`, `decorations.pathreplacing`, ...), braces around attribute values containing `=` or `,`, `top`/`bottom` to `above`/`below`, math in node text, escaped `%` and `&`, `l=R_1` labels |
-| **Functionplot** | Hallucinated `fn:` and `color:` lines, `#` comments, `<=` and `>=` |
-| **Structure** | YAML frontmatter, `{{date:YYYY-MM-DD}}` filled with today's date, `---` rules, bold markers (line-local, safe), at most one blank line outside code, tight lists, code block language tags |
-| **AI leaks** | `[cite: ...]` and `[cite_start]` markers removed |
-| **Other** | Dataview field protection, `==highlight==` repair, YouTube links to embeds |
+| 1 |
+| 2 |
+```
 
-Everything is applied as one editor change, so a single **Ctrl+Z** undoes the whole repair. The pipeline runs until the text stops changing, so repairing a repaired note never changes it again.
+becomes
+
+```markdown
+| a | b |
+| --- | --- |
+| 1 | 2 |
+```
+
+**ChatGPT citations and glued bold labels**
+
+```markdown
+Ohm's law holds :contentReference[oaicite:0]{index=0}.
+**Note:**read this.
+```
+
+becomes
+
+```markdown
+Ohm's law holds.
+**Note:** read this.
+```
+
+**A Claude artifact**
+
+```markdown
+<antArtifact identifier="demo" type="application/vnd.ant.code" language="python" title="Demo">
+def f():
+    return 1
+</antArtifact>
+```
+
+becomes a normal fenced `python` code block.
+
+**Sinhala bold that does not render**
+
+```markdown
+**(වචනය)**ක්      **ක**ි සහ **ශ්**‍රී
+```
+
+becomes
+
+```markdown
+(**වචනය**)ක්      **කි** සහ **ශ්‍රී**
+```
+
+ZWJ (U+200D) and ZWNJ (U+200C), which build conjuncts such as ශ්‍රී and ක්‍ය, are never removed.
+
+## Installation
+
+### From Community plugins
+
+Settings → Community plugins → Browse → search **Note Repair Tool** → Install → Enable.
+(Available once the plugin is accepted into the community directory. Until then, use BRAT or a manual install.)
+
+### With BRAT
+
+1. Install **BRAT** from Community plugins.
+2. BRAT settings → **Add beta plugin** → `madukamalruk/note-repair-tool`.
+3. Enable **Note Repair Tool**.
+
+### Manual
+
+1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/madukamalruk/note-repair-tool/releases/latest).
+2. Put them in `<vault>/.obsidian/plugins/note-repair-tool/`.
+3. Reload Obsidian and enable the plugin under Settings → Community plugins.
+
+## Usage
+
+- Click the ⚡ ribbon icon, or run **Repair current note** from the command palette, or right-click in the editor → **Repair note**.
+- Press **Ctrl+Z** (Cmd+Z) once to undo the whole repair.
+- Optional: turn on **Repair automatically after pasting** to repair a note right after you paste a large AI answer into it.
+- Assign hotkeys under Settings → Hotkeys (search "Note Repair Tool").
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
-| **Repair current note** (ribbon ⚡, command palette, editor menu) | Runs the full pipeline. The notice shows how many image slots are left and how many audit warnings exist |
-| **Repair selected text** | Same pipeline, selection only |
-| **Next image/screenshot slot** | Jumps to the next `[Paste Screenshot ...]` or `[🖼️ Paste ... here]` slot and selects it, so `Ctrl+V` replaces it. On a `[🤖 Image Prompt #N - ...: "..."]` line it copies the prompt to the clipboard and selects the paste slot below it |
-| **Audit note** | Report only. Lists possible skipped steps, English-only blocks, leftover `[cite]` or date placeholders, unbalanced bold, table pipe mismatches, unsupported Functionplot syntax, code blocks inside callouts and unclosed `$$` or fences. Click an item to jump to its line |
-| **Repair all notes in this note's folder (with backups)** | Dry run, then a confirmation listing the notes that would change. The original of every note is saved in `backups/<timestamp>/` inside the plugin folder first |
+| **Repair current note** | Runs the full repair. The notice lists what was fixed, image slots left and audit warnings |
+| **Repair selected text** | Same repair, selection only |
+| **Audit note** | Report only: unclosed `$$` or code fences, table pipe mismatches, unbalanced bold, leftover citations or artifact tags, heading level jumps, code blocks inside callouts. Click an item to jump to its line |
+| **Go to next image or screenshot slot** | Jumps to the next `[Paste Screenshot ...]` / `[🖼️ Paste ... here]` placeholder and selects it so a paste replaces it; on an image-prompt line it copies the prompt |
+| **Repair all notes in the current folder (with backups)** | Dry run first, then a confirmation listing the notes that will change. Every original is copied to `backups/<timestamp>/` in the plugin folder before anything is written |
 | **Undo last editor action** | Convenience wrapper for undo |
 
 ## Settings
 
-Settings → Community plugins → Note Repair Tool:
-
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| Repair automatically after pasting | on | After a large paste (a chunk from an AI) the note is repaired right away; one Ctrl+Z undoes it |
+| Repair automatically after pasting | off | Repair right after a large paste; one undo reverts it |
 | Paste size that triggers the repair | 400 characters | Small pastes never trigger it |
 | Show a notice after each repair | on | Lists the fixes, image slots left and audit warnings |
+| ChatGPT / Claude / Sinhala text | on | The repair packs described above |
+| Embed YouTube links | off | Turn Markdown links to YouTube videos into embedded players |
+| Styled code blocks and notes | off | Dark editor-style code blocks, styled tables, display math, callouts and quotes. Off keeps your theme's own look |
+| Study-note audit checks | off | Extra audit checks for chunked study notes (English-only runs in a Sinhala note, "similarly" / "and so on" skips, missing "Final Topic Map") |
 
-Assign hotkeys in **Settings → Hotkeys** (search "Note Repair Tool").
+Vaults upgraded from 1.x keep their earlier behaviour (styled notes, YouTube embeds and study audit stay on).
 
-## Installation
+## Privacy
 
-### With BRAT (recommended)
+The plugin works entirely offline. It makes no network requests, collects nothing, and only changes the note you repair (or, for the folder command, the notes you confirm after the dry run, with backups).
 
-1. Install **BRAT** from Community Plugins.
-2. BRAT settings → **Add Beta plugin** → `madukamalruk/note-repair-tool`.
-3. Enable **Note Repair Tool**.
+## Optional companions
 
-### Manual
+- [TikZJax](https://github.com/artisticat1/obsidian-tikzjax) to render the TikZ and Circuitikz blocks the plugin repairs. TikZJax only bundles some packages, so the plugin only emits those (`circuitikz`, `pgfplots`, `tikz-3dplot`, `tikz-cd`, `chemfig`, `amsmath`, `amssymb`, `array` and a set of TikZ libraries).
+- Obsidian Functionplot for `functionplot` graph blocks.
 
-1. Download `main.js`, `manifest.json` and `styles.css` from this repository.
-2. Put them in `<vault>/.obsidian/plugins/note-repair-tool/`.
-3. Reload Obsidian and enable the plugin.
-
-## Requirements
-
-- Obsidian 0.15.0 or newer.
-- Optional, for the diagrams the plugin repairs: **TikZJax** (`obsidian-tikzjax`) and **Obsidian Functionplot**. Mermaid and MathJax are built into Obsidian.
-
-## TikZJax notes
-
-TikZJax only knows the packages and libraries it bundles, so the plugin only emits those: `circuitikz`, `pgfplots`, `tikz-3dplot`, `tikz-cd`, `chemfig`, `amsmath`, `amssymb`, `array`, and a set of TikZ libraries. Not available: `siunitx` and the `pgfplots` libraries `fillbetween` and `groupplots`. Details are in [docs/architecture.md](docs/architecture.md).
+Mermaid and MathJax are built into Obsidian.
 
 ## Development
 
-The plugin is a single dependency-free JavaScript file (`main.js`). A fixer is a function `fixSomething(text)` that returns the new text; `repairText` runs them in a fixed order.
-
 ```bash
-npm test               # self-contained tests, no vault needed
-npm run test:latex     # also compiles repaired TikZ blocks with pdflatex (needs a TeX install)
+npm install
+npm run dev          # build main.js with an inline source map
+npm run build        # production build of main.js
+npm test             # build, then run every test suite
+npm run test:latex   # also compiles repaired TikZ with pdflatex (needs a TeX install)
 ```
 
-- [tools/tikzjax-check](tools/tikzjax-check/README.md): renders every TikZ block of a folder with the real TikZJax engine and reports failures (how the V38 TikZ fixes were validated).
-- [tools/vault-audit](tools/vault-audit/README.md): audits a whole vault (formulas checked with the real MathJax, tables, fences), dry-runs the repair and verifies idempotency and that no content is lost.
-- [CHANGELOG.md](CHANGELOG.md): every version, V1 to V38.
-- [docs/architecture.md](docs/architecture.md): pipeline order and design notes.
-- [docs/prd.md](docs/prd.md) and [docs/tasks.md](docs/tasks.md): requirements and backlog.
-- `archive/`: old recovery copies of `main.js`, kept for reference.
+The source lives in `src/` and is bundled into `main.js` with esbuild:
 
-Rules for contributing a fix: add a test that fails without it, keep fixers idempotent (running twice must not change the text again), and never modify the inside of code fences unless the fixer is about that code block.
+- `src/pipeline.js`: the ordered list of repair rules; each rule belongs to the core or to a pack.
+- `src/normalizers/shared/`: tables, callouts, math, Mermaid, TikZ, YAML, whitespace.
+- `src/normalizers/providers/`: Gemini, NotebookLM, ChatGPT, Claude and Sinhala rules.
+- `tests/fixtures/<provider>/`: `*.in.md` → `*.out.md` pairs; every fixture is also checked for idempotency.
 
-## Version
-
-Versions are labelled `V<n>` in commit messages and the changelog; `manifest.json` uses `1.<n>.0` (V38 is `1.38.0`).
+Rules for a new fix: add a failing test or fixture first, keep the rule idempotent, and never change the inside of code fences, inline code or YAML unless the rule is about that block. More detail is in [docs/architecture.md](docs/architecture.md); history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-No license file has been added yet. All rights reserved by the author until one is chosen.
-
----
-
-Created by Maduk.
+[MIT](LICENSE) © Maduka Malruk

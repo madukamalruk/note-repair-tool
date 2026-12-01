@@ -88,12 +88,13 @@ test('commands are registered', async () => {
   for (const id of ['repair-current-note', 'repair-selection', 'next-placeholder', 'audit-note', 'repair-folder']) {
     if (!plugin.cmds.some(c => c.id === id)) throw new Error('missing command ' + id);
   }
-  eq(plugin.settings.autoRepairOnPaste, true, 'auto-repair default');
+  eq(plugin.settings.autoRepairOnPaste, false, 'auto-repair default (opt-in since 2.0.0)');
   eq(plugin.settings.pasteThreshold, 400, 'threshold default');
 });
 test('auto-repair after a large paste (and not after a small one or when switched off)', async () => {
   const h = plugin.handlers['editor-paste'];
   if (!h) throw new Error('paste handler not registered');
+  plugin.settings.autoRepairOnPaste = true;   // opt-in since 2.0.0
   let calls = 0;
   const realRepair = plugin.repairEditor;
   plugin.repairEditor = () => { calls++; };
@@ -582,6 +583,7 @@ test('nextPlaceholder copies the prompt, selects the slot, and wraps around', as
   cursorLine = 7; await plugin.nextPlaceholder(editor); eq(sel.f.line, 3, 'wrap');
 });
 
+test('study-note audit checks can be switched on (opt-in since 2.0.0)', () => { plugin.settings.studyAudit = true; });
 // ---- audit ----------------------------------------------------------------------------------------------------------------
 test('audit reports the known problem classes', () => {
   const bad = [
